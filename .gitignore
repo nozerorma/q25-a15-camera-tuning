@@ -1,0 +1,10 @@
+*.so
+*.dng
+*.zip
+*.img
+__pycache__/
+captures/
+ab_comparison/
+ab2_comparison/
+*.bak
+.DS_Store
