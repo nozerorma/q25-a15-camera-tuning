@@ -63,6 +63,16 @@ Full tables (`ab4` dusk outdoor + `ab3` clean daylight + `ab2`): [docs/ab_tables
 
 *(Initial window-glass baseline `ab2` comparisons are also archived in `comparisons/ab2_*.jpg`.)*
 
+## Installation (KernelSU / Magisk)
+
+1. Download `q25_a15_camera_tuning_v1.1.zip` (`940,035 B`, SHA-256 `747c0fcee6ed88d2b84bd3de07ccc22b4472f733ba76fb396878add8dcac337f`) from the [v1.1 Release](https://github.com/nozerorma/q25-a15-camera-tuning/releases/tag/v1.1).
+2. Disable or remove any older `q25_jn1_ynr_iso400` module first.
+3. Flash the zip in KernelSU Manager (or Magisk): press **Vol+** (or wait 10s) for **A15 Crisp & Vivid (Pack E, recommended)**, or **Vol-** for **A15 Pure (Pack C)**.
+4. Reboot to apply, or switch live anytime as root without rebooting:
+   ```sh
+   sh /data/adb/modules/q25_jn1_a15_tuning/switch_profile.sh <pure|vivid>
+   ```
+
 ## Repository Contents
 
 - `patches/`: Compact gzip-9 `Q25P` binary delta patches (`a15_pure.patch.gz` 62,493 B, `a15_vivid.patch.gz` 68,402 B `v1.1` Pack E) targeting stock `s5kjn1_mipi_raw_tuning.so` (`e7ba388e8da485ffdb40b5e33a12d0fcefbd043e1a2ad9276c751fe4186f2265`).
