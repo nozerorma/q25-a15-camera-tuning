@@ -28,6 +28,12 @@ OUT_DIR = "/media/miguel/phd/backup/q25_fw_work/a15_port"
 A15_G1_TO_Q25_G0 = [2, 4, 6, 8, 11, 14, 17, 17]
 A15_G1_TO_Q25_G1 = [2, 4, 6, 8, 11, 14, 17, 17, 17, 17, 17, 17]
 
+# Phase 2 luma-detail remap: shift Q25 ISO 200->A15[3](160) & ISO 400->A15[4](240)
+# to eliminate the A15 ISO 240-480 YNR/EE softness cliff while keeping chroma NR strict.
+A15_G1_TO_Q25_G0_CRISP = [2, 3, 4, 8, 11, 14, 17, 17]
+A15_G1_TO_Q25_G1_CRISP = [2, 3, 4, 8, 11, 14, 17, 17, 17, 17, 17, 17]
+CRISP_LUMA_MODS = {"YNR", "YNR_TBL", "YNR_LCE_LINK", "YNR_FD", "EE", "DM"}
+
 # Per-element sizes for ISO-indexed modules; None means fixed-size (direct symbol index)
 MOD_ELEM_SIZE = {
     "YNR": 208,
@@ -514,8 +520,62 @@ def transform_ccm_vivid(payload, sat_gain=1.18):
     return struct.pack("<564I", *words)
 
 
-def build_pack(pack_name, mod_list, q_idx, q_enums, a_idx, a_enums, a_elf, post_transforms=None):
+def transform_ee_crisp(payload, qb):
+    """Apply asymmetric anti-halo edge crispness + dim-light coring refinement to EE."""
+    assert len(payload) == 136, f"Unexpected EE size: {len(payload)}"
+    words = list(struct.unpack("<34I", payload))
+    w2, w14, w15 = words[2], words[14], words[15]
+    h1_c = w2 & 0xFF
+    h2_c = (w2 >> 8) & 0xFF
+    h3_c = (w2 >> 16) & 0xFF
+    core = (w2 >> 24) & 0xFF
+    clip = w14 & 0xFF
+    neg = w15 & 0xFF
+    pos = (w15 >> 8) & 0xFF
+
+    if neg == 0 and pos == 0:
+        return payload
+
+    if qb in (0, 1, 2):
+        neg = min(32, int(round(neg * 1.25)))
+        pos = min(28, int(round(pos * 1.15)))
+    elif qb == 3:
+        neg = min(32, int(round(neg * 1.25)))
+        pos = min(28, int(round(pos * 1.13)))
+        if core > 6:
+            core = 6
+        h1_c = min(h1_c, 4)
+        h2_c = min(h2_c, 4)
+        h3_c = min(h3_c, 4)
+    elif qb == 4:
+        neg = min(32, int(round(neg * 1.16)))
+        pos = min(28, int(round(pos * 1.08)))
+    else:
+        neg = min(32, int(round(neg * 1.10)))
+        pos = min(28, int(round(pos * 1.05)))
+
+    if qb in (2, 3, 4) and 30 <= clip < 56:
+        clip = 56
+
+    words[2] = h1_c | (h2_c << 8) | (h3_c << 16) | (core << 24)
+    words[14] = (w14 & ~0xFF) | clip
+    words[15] = (w15 & ~0xFFFF) | neg | (pos << 8)
+    return struct.pack("<34I", *words)
+
+
+def build_pack(
+    pack_name,
+    mod_list,
+    q_idx,
+    q_enums,
+    a_idx,
+    a_enums,
+    a_elf,
+    post_transforms=None,
+    iso_bin_overrides=None,
+):
     post_transforms = post_transforms or {}
+    iso_bin_overrides = iso_bin_overrides or {}
     q_elf = ElfFile(Q25_ORIG)
     orig_bytes = bytes(q_elf.data)
     allowed_ranges = []
@@ -557,10 +617,15 @@ def build_pack(pack_name, mod_list, q_idx, q_enums, a_idx, a_enums, a_elf, post_
                     patched_syms.add(q_store.by_idx[q_r0][2])
                     slot_logs.append(f"  q_r0={q_r0:4d} <- a_r0={a_r0:4d} | {desc}")
             else:
+                if mod_name in iso_bin_overrides:
+                    g0_map, g1_map = iso_bin_overrides[mod_name]
+                else:
+                    g0_map, g1_map = A15_G1_TO_Q25_G0, A15_G1_TO_Q25_G1
+
                 if q_isogrp == 0:
-                    bin_map = A15_G1_TO_Q25_G0
+                    bin_map = g0_map
                 elif q_isogrp == 1:
-                    bin_map = A15_G1_TO_Q25_G1
+                    bin_map = g1_map
                 else:
                     raise ValueError(f"Unsupported q_isogrp={q_isogrp} for {mod_name}")
 
@@ -570,7 +635,7 @@ def build_pack(pack_name, mod_list, q_idx, q_enums, a_idx, a_enums, a_elf, post_
                     if qi in q_store.by_idx and ai in a_store.by_idx:
                         payload = a_store.read_elem(ai)
                         if tx is not None:
-                            payload = tx(payload)
+                            payload = tx(payload, qb)
                         q_store.write_elem(qi, payload, allowed_ranges)
                         covered_q_indices.add(qi)
                         patched_bins += 1
@@ -635,21 +700,41 @@ def main():
         "CCM": transform_ccm_vivid,
         "CCM_R3": transform_ccm_vivid,
     }
-    for pack_name, mods, tx in [
-        ("pack_A_sharp_nr", PACK_A_MODS, None),
-        ("pack_B_full_tone", PACK_B_MODS, None),
-        ("pack_C_with_ccm", PACK_C_MODS, None),
-        ("pack_D_a15_dehaze_vivid", PACK_C_MODS, pack_d_tx),
+    pack_e_tx = {
+        "GMA": transform_gma_dehaze,
+        "GMA_R3": transform_gma_dehaze,
+        "CCM": lambda p: transform_ccm_vivid(p, sat_gain=1.24),
+        "CCM_R3": lambda p: transform_ccm_vivid(p, sat_gain=1.24),
+        "EE": transform_ee_crisp,
+    }
+    pack_e_iso = {
+        m: (A15_G1_TO_Q25_G0_CRISP, A15_G1_TO_Q25_G1_CRISP) for m in CRISP_LUMA_MODS
+    }
+    for pack_name, mods, tx, iso_ov in [
+        ("pack_A_sharp_nr", PACK_A_MODS, None, None),
+        ("pack_B_full_tone", PACK_B_MODS, None, None),
+        ("pack_C_with_ccm", PACK_C_MODS, None, None),
+        ("pack_D_a15_dehaze_vivid", PACK_C_MODS, pack_d_tx, None),
+        ("pack_E_a15_crisp_vivid", PACK_C_MODS, pack_e_tx, pack_e_iso),
     ]:
         out_path, sha, changed, rep = build_pack(
-            pack_name, mods, q_idx, q_enums, a_idx, a_enums, a_elf, post_transforms=tx
+            pack_name,
+            mods,
+            q_idx,
+            q_enums,
+            a_idx,
+            a_enums,
+            a_elf,
+            post_transforms=tx,
+            iso_bin_overrides=iso_ov,
         )
         print(f"{pack_name}: changed={changed} B, sha256={sha}")
         reports.append(rep)
 
-    # Log exact GMA & CCM before/after for Pack C vs Pack D
+    # Log exact GMA, CCM, EE, and YNR before/after for Pack C/D/E
     c_elf = ElfFile(os.path.join(OUT_DIR, "pack_C_with_ccm.so"))
     d_elf = ElfFile(os.path.join(OUT_DIR, "pack_D_a15_dehaze_vivid.so"))
+    e_elf = ElfFile(os.path.join(OUT_DIR, "pack_E_a15_crisp_vivid.so"))
     c_gma = struct.unpack("<846I", TuningTableStore(c_elf, "GMA").read_elem(0))
     d_gma = struct.unpack("<846I", TuningTableStore(d_elf, "GMA").read_elem(0))
     pts = [0, 2, 6, 16, 32, 64, 96, 128, 160, 191]
@@ -657,6 +742,7 @@ def main():
     print("GMA_0000 c0 PackD:", [d_gma[i] & 0x3FF for i in pts])
     c_ccm = struct.unpack("<564I", TuningTableStore(c_elf, "CCM").read_elem(0))
     d_ccm = struct.unpack("<564I", TuningTableStore(d_elf, "CCM").read_elem(0))
+    e_ccm = struct.unpack("<564I", TuningTableStore(e_elf, "CCM").read_elem(0))
     for k in [4, 16]:
         cm = [_s13(c_ccm[k]), _s13(c_ccm[k]>>16), _s13(c_ccm[k+1]),
               _s13(c_ccm[k+2]), _s13(c_ccm[k+2]>>16), _s13(c_ccm[k+3]),
@@ -664,8 +750,27 @@ def main():
         dm = [_s13(d_ccm[k]), _s13(d_ccm[k]>>16), _s13(d_ccm[k+1]),
               _s13(d_ccm[k+2]), _s13(d_ccm[k+2]>>16), _s13(d_ccm[k+3]),
               _s13(d_ccm[k+4]), _s13(d_ccm[k+4]>>16), _s13(d_ccm[k+5])]
+        em = [_s13(e_ccm[k]), _s13(e_ccm[k]>>16), _s13(e_ccm[k+1]),
+              _s13(e_ccm[k+2]), _s13(e_ccm[k+2]>>16), _s13(e_ccm[k+3]),
+              _s13(e_ccm[k+4]), _s13(e_ccm[k+4]>>16), _s13(e_ccm[k+5])]
         print(f"CCM_0000 w[{k:2d}] PackC:", [round(x/512, 3) for x in cm])
         print(f"CCM_0000 w[{k:2d}] PackD:", [round(x/512, 3) for x in dm])
+        print(f"CCM_0000 w[{k:2d}] PackE:", [round(x/512, 3) for x in em])
+
+    d_ee_st, e_ee_st = TuningTableStore(d_elf, "EE"), TuningTableStore(e_elf, "EE")
+    d_ynr_st, e_ynr_st = TuningTableStore(d_elf, "YNR"), TuningTableStore(e_elf, "YNR")
+    q_isos = [100, 200, 400, 800, 1600, 3200]
+    print("\n=== EE_0000 / YNR_0000 comparison (Pack D vs Pack E, ISO 100..3200) ===")
+    for qb, iso in enumerate(q_isos):
+        de = struct.unpack("<34I", d_ee_st.read_elem(qb))
+        ee = struct.unpack("<34I", e_ee_st.read_elem(qb))
+        dy = struct.unpack("<52I", d_ynr_st.read_elem(qb))
+        ey = struct.unpack("<52I", e_ynr_st.read_elem(qb))
+        d_core = (de[2]>>24)&0xFF, (de[2]&0xFF, (de[2]>>8)&0xFF, (de[2]>>16)&0xFF)
+        e_core = (ee[2]>>24)&0xFF, (ee[2]&0xFF, (ee[2]>>8)&0xFF, (ee[2]>>16)&0xFF)
+        d_clip, e_clip = de[14]&0xFF, ee[14]&0xFF
+        d_np, e_np = (de[15]&0xFF, (de[15]>>8)&0xFF), (ee[15]&0xFF, (ee[15]>>8)&0xFF)
+        print(f"  ISO{iso:4d}: D[core={d_core} clip={d_clip:2d} neg/pos={d_np} YNR_w14=0x{dy[14]:08x}] -> E[core={e_core} clip={e_clip:2d} neg/pos={e_np} YNR_w14=0x{ey[14]:08x}]")
 
     rep_path = os.path.join(OUT_DIR, "mapping_report.txt")
     with open(rep_path, "w") as f:

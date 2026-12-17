@@ -3,7 +3,33 @@
 Controlled 3-way tests captured via `com.rawcap.q25` on the Zinwa Q25 (`S5KJN1`, MT6789):
 - **Stock Q25:** `e7ba388e8da485ffdb40b5e33a12d0fcefbd043e1a2ad9276c751fe4186f2265`
 - **Pack C (A15 Pure):** `2d47fc1bbf554dc48e9047b31f46953d7d25ea3c999c68b2a51cd607f2e32945`
-- **Pack D (A15 Dehaze & Vivid):** `bb79fe6d963b41ece43e7bfbb8c5f19c6f1e8596e8a9f7cea2910bbde1c13a80`
+- **Pack D (A15 Dehaze & Vivid v1.0):** `bb79fe6d963b41ece43e7bfbb8c5f19c6f1e8596e8a9f7cea2910bbde1c13a80`
+- **Pack E (A15 Crisp & Vivid v1.1 Final):** `a550d61267d5f1270a5f50368c73a41a68da439cf5a05bbd166941cb158cd7d7`
+
+## Run 3 (`ab4_comparison` — Phase 2 Dusk Outdoor, Stock vs Pack D vs Pack E)
+
+*(Pack E was captured ~3 min after Pack D as dusk light dropped slightly; `iso100` exceeded the app exposure cap so Pack E starts at `iso200`.)*
+
+| ISO | Variant | RAW mean | Exp (ms) | JPEG `p1 / p5 / p50 / p95 / p99` | Lap. Var | Sobel | Local Contrast | Sat. Mean | `R/G` | `B/G` | Two-frame `HF_S / HF_N / RAW_N` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Auto (896)** | Stock Q25 | 149.1 | 40.00 | 11 / 17 / 95 / 212 / 223 | 105.7 | 3.63 | 7.98 | 0.243 | 0.948 | 1.240 | — |
+| **Auto (750)** | Pack D (v1.0) | 149.2 | 50.00 | 5 / 7 / 75 / 221 / 226 | 148.8 | 3.92 | 8.53 | 0.280 | 0.942 | 1.258 | — |
+| **Auto (883)** | **Pack E (v1.1)** | 144.1 | 50.00 | 6 / 8 / 75 / 220 / 227 | **161.5** | **4.43** | **9.66** | **0.309** | 0.918 | 1.227 | — |
+| **200** | Stock Q25 | 149.7 | 179.19 | 12 / 18 / 95 / 212 / 223 | 812.0 | 12.94 | 11.00 | 0.248 | 0.959 | 1.242 | 35.7 / 31.79 / 3.14 |
+| **200** | Pack D (v1.0) | 150.2 | 187.51 | 5 / 7 / 76 / 222 / 226 | 164.5 | 4.31 | 8.85 | 0.269 | 0.948 | 1.251 | 13.7 / 2.57 / 3.13 |
+| **200** | **Pack E (v1.1)** | 144.8 | 220.77 | 6 / 8 / 75 / 220 / 228 | **390.5** | **7.99** | **11.19** | **0.310** | 0.925 | 1.228 | **25.8** / 10.13 / 2.69 |
+| **400** | Stock Q25 | 149.4 | 89.59 | 10 / 18 / 96 / 212 / 222 | 1055.1 | 16.02 | 12.80 | 0.252 | 0.957 | 1.240 | 34.3 / 53.55 / 4.29 |
+| **400** | Pack D (v1.0) | 150.0 | 93.76 | 5 / 7 / 74 / 221 / 225 | 129.1 | 3.37 | 8.30 | 0.284 | 0.940 | 1.266 | 9.4 / 1.75 / 4.30 |
+| **400** | **Pack E (v1.1)** | 144.6 | 110.38 | 6 / 8 / 75 / 220 / 228 | **203.8** | **5.16** | **10.09** | **0.299** | 0.923 | 1.224 | **13.3** / 4.40 / 3.56 |
+| **800** | Stock Q25 | 149.4 | 44.80 | 11 / 17 / 95 / 211 / 222 | 84.4 | 3.28 | 7.94 | 0.241 | 0.956 | 1.243 | 4.4 / 2.25 / 5.98 |
+| **800** | Pack D (v1.0) | 150.0 | 46.88 | 5 / 7 / 74 / 221 / 225 | 150.3 | 3.96 | 8.52 | 0.281 | 0.939 | 1.265 | 10.0 / 3.18 / 6.03 |
+| **800** | **Pack E (v1.1)** | 144.7 | 55.19 | 6 / 8 / 70 / 220 / 228 | 115.5 | 3.73 | **8.93** | **0.307** | 0.925 | 1.230 | 6.5 / 2.51 / 4.96 |
+| **1600** | Stock Q25 | 149.2 | 22.40 | 10 / 14 / 94 / 211 / 221 | 122.7 | 5.28 | 8.46 | 0.273 | 0.937 | 1.236 | 3.0 / 6.68 / 8.46 |
+| **1600** | Pack D (v1.0) | 149.9 | 23.44 | 5 / 6 / 72 / 221 / 225 | 167.7 | 5.16 | 8.64 | 0.316 | 0.902 | 1.246 | 9.8 / 6.47 / 8.55 |
+| **1600** | **Pack E (v1.1)** | 144.6 | 27.59 | 6 / 8 / 68 / 220 / 228 | 145.0 | 5.18 | **8.94** | **0.338** | 0.885 | 1.223 | 7.1 / 6.21 / 6.99 |
+| **3200** | Stock Q25 | 106.5 | 11.20 | 11 / 18 / 91 / 212 / 222 | 219.9 | 7.91 | 10.22 | 0.306 | 0.917 | 1.216 | 3.1 / 16.08 / 5.99 |
+| **3200** | Pack D (v1.0) | 106.9 | 11.72 | 4 / 6 / 68 / 220 / 225 | 215.7 | 6.92 | 9.06 | 0.353 | 0.881 | 1.238 | 7.9 / 13.27 / 6.05 |
+| **3200** | **Pack E (v1.1)** | 104.2 | 13.80 | 5 / 7 / 66 / 220 / 228 | 213.9 | 7.40 | 9.54 | **0.384** | 0.847 | 1.214 | 5.0 / 12.94 / 4.97 |
 
 ## Run 2 (`ab3_comparison` — Clean Outdoor, No Window Glass)
 
@@ -61,4 +87,5 @@ Controlled 3-way tests captured via `com.rawcap.q25` on the Zinwa Q25 (`S5KJN1`,
 
 1. **Stock Q25 ISO 100–400 vs ISO 800 discontinuity:** Stock Q25 under-denoises and oversharpens ISO 100–400 (`HF_N` climbs `19.45 -> 27.70 -> 35.60`, visible as heavy speckling in dark regions), then collapses abruptly at ISO 800 (`lap` drops `1301 -> 233`).
 2. **Pack C (Samsung A15 Pure):** Removes the low-ISO noise grit (`HF_N` `6.05` at ISO 100), recovers blown sky highlights (`p95 = 235` vs `252`), and anchors shadows (`p5 = 20` vs `34`).
-3. **Pack D (A15 + Dehaze & Vivid):** Deepens shadows cleanly (`p5 = 16–17`, `p1 = 10–11`) without clipping highlights (`p95 = 236`), raises edge micro-contrast across all ISOs (`+20%` Laplacian variance over Pack C), and boosts color saturation (`0.228–0.236` vs `0.180` stock) with neutral white balance (`R/G = 1.027`, `B/G = 0.997`).
+3. **Pack D (A15 + Dehaze & Vivid v1.0):** Deepens shadows cleanly (`p5 = 16–17`, `p1 = 10–11`) without clipping highlights (`p95 = 236`), raises edge micro-contrast across all ISOs (`+20%` Laplacian variance over Pack C), and boosts color saturation (`0.228–0.236` vs `0.180` stock) with neutral white balance (`R/G = 1.027`, `B/G = 0.997`), though ISO 200–400 remains softer than ISO 100.
+4. **Pack E (A15 Crisp & Vivid v1.1 Final):** Eliminates the ISO 200–400 softness dip (`HF_S` nearly doubles `13.7 -> 25.8` at ISO 200; Sobel `+85%` at ISO 200 and `+53%` at ISO 400 over Pack D) with clean noise control (`HF_N = 4.40` vs `53.55` stock at ISO 400), asymmetric halo-free `EE` definition, and `+24%` white-preserving CCM color (`sat = 0.309` in dusk Auto).

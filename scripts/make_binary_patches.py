@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate compact gzip-9 binary delta patches (Q25P format) from Q25 stock
-s5kjn1_mipi_raw_tuning.so to Pack C (A15 Pure) and Pack D (A15 Dehaze & Vivid),
+s5kjn1_mipi_raw_tuning.so to Pack C (A15 Pure) and Pack E (A15 Crisp & Vivid v1.1),
 and verify bit-for-bit round-trip reconstruction.
 """
 
@@ -12,7 +12,7 @@ import struct
 
 STOCK_PATH = "/media/miguel/phd/backup/q25_fw_work/orig_device_s5kjn1_mipi_raw_tuning.so.bak"
 PACK_C_PATH = "/media/miguel/phd/backup/q25_fw_work/a15_port/pack_C_with_ccm.so"
-PACK_D_PATH = "/media/miguel/phd/backup/q25_fw_work/a15_port/pack_D_a15_dehaze_vivid.so"
+PACK_E_PATH = "/media/miguel/phd/backup/q25_fw_work/a15_port/pack_E_a15_crisp_vivid.so"
 OUT_DIR = "/media/miguel/phd/backup/q25_fw_work/a15_port"
 
 
@@ -78,7 +78,7 @@ def main():
     stock = open(STOCK_PATH, "rb").read()
     for out_name, target_path in [
         ("a15_pure.patch.gz", PACK_C_PATH),
-        ("a15_vivid.patch.gz", PACK_D_PATH),
+        ("a15_vivid.patch.gz", PACK_E_PATH),
     ]:
         target = open(target_path, "rb").read()
         gz = build_q25p_patch(stock, target)

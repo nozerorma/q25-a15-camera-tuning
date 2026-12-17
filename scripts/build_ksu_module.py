@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Build the unified selectable KernelSU module zip for Zinwa Q25 Samsung A15 camera tuning:
-  - Bundles both profiles: profiles/a15_pure.so (Pack C) and profiles/a15_vivid.so (Pack D)
-  - customize.sh offers volume-key selection (Vol+ / timeout = Vivid, Vol- = Pure)
+  - Bundles both profiles: profiles/a15_pure.so (Pack C) and profiles/a15_vivid.so (Pack E v1.1)
+  - customize.sh offers volume-key selection (Vol+ / timeout = Crisp & Vivid, Vol- = Pure)
   - switch_profile.sh lets the user switch between pure and vivid live at any time
 """
 
@@ -13,15 +13,15 @@ import zipfile
 
 OUT_DIR = "/media/miguel/phd/backup/q25_fw_work/a15_port"
 PURE_SO = os.path.join(OUT_DIR, "pack_C_with_ccm.so")
-VIVID_SO = os.path.join(OUT_DIR, "pack_D_a15_dehaze_vivid.so")
-ZIP_PATH = os.path.join(OUT_DIR, "q25_a15_camera_tuning_v1.0.zip")
+VIVID_SO = os.path.join(OUT_DIR, "pack_E_a15_crisp_vivid.so")
+ZIP_PATH = os.path.join(OUT_DIR, "q25_a15_camera_tuning_v1.1.zip")
 
 MODULE_PROP = """id=q25_jn1_a15_tuning
 name=Q25 JN1 Samsung A15 Camera Tuning
-version=v1.0
-versionCode=1
+version=v1.1
+versionCode=2
 author=nozerorma
-description=Zinwa Q25 (S5KJN1/MT6789): Ports Samsung Galaxy A15 ISP tuning tables (YNR/EE/DM/CNR/NR3D/LDNR/HFG/LCE/DCE/LTM/GMA/COLOR/CCM). Supports selecting A15 Pure (Pack C) or A15 Dehaze & Vivid (Pack D) via volume keys during install or switch_profile.sh.
+description=Zinwa Q25 (S5KJN1/MT6789): Ports Samsung Galaxy A15 ISP tuning tables (YNR/EE/DM/CNR/NR3D/LDNR/HFG/LCE/DCE/LTM/GMA/COLOR/CCM). Supports selecting A15 Pure (Pack C) or A15 Crisp & Vivid (Pack E) via volume keys during install or switch_profile.sh.
 """
 
 CUSTOMIZE_SH = """#!/system/bin/sh
@@ -43,7 +43,7 @@ if [ "$SZ" != "3233264" ]; then
   abort "! Unexpected $LIB size ($SZ bytes, expected 3233264). Aborting."
 fi
 
-for CONFLICT in q25_jn1_ynr_iso400 q25_jn1_a15_tuning_packC q25_jn1_a15_tuning_packD; do
+for CONFLICT in q25_jn1_ynr_iso400 q25_jn1_a15_tuning_packC q25_jn1_a15_tuning_packD q25_jn1_a15_tuning_packE; do
   MDIR="/data/adb/modules/$CONFLICT"
   if [ -d "$MDIR" ] && [ ! -f "$MDIR/disable" ] && [ ! -f "$MDIR/remove" ]; then
     ui_print "! WARNING: Conflicting module '$CONFLICT' is currently enabled!"
@@ -51,9 +51,9 @@ for CONFLICT in q25_jn1_ynr_iso400 q25_jn1_a15_tuning_packC q25_jn1_a15_tuning_p
   fi
 done
 
-ui_print "- Select camera tuning profile (10s timeout -> A15 Vivid):"
-ui_print "  [Vol+] A15 Dehaze & Vivid (recommended: deeper blacks + +18% vivid color)"
-ui_print "  [Vol-] Samsung A15 Pure (neutral Samsung A15 contrast & color)"
+ui_print "- Select camera tuning profile (10s timeout -> A15 Crisp & Vivid):"
+ui_print "  [Vol+] A15 Crisp & Vivid (Pack E, recommended: deeper blacks, sharper ISO 200-400 edges, +24% color)"
+ui_print "  [Vol-] Samsung A15 Pure (Pack C: neutral Samsung A15 contrast & color)"
 
 TMP_SEL="/dev/tmp/q25_a15_sel.$$"
 mkdir -p /dev/tmp 2>/dev/null
@@ -74,7 +74,7 @@ if [ "$SEL" = "pure" ]; then
 else
   PROFILE="vivid"
   SRC="$MODPATH/profiles/a15_vivid.so"
-  ui_print "- Selected: A15 Dehaze & Vivid (Pack D)"
+  ui_print "- Selected: A15 Crisp & Vivid (Pack E)"
 fi
 
 mkdir -p "$MODPATH/system/vendor/lib64"

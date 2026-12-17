@@ -17,7 +17,7 @@ if [ "$SZ" != "3233264" ]; then
   abort "! Unexpected $LIB size ($SZ bytes, expected 3233264). Aborting."
 fi
 
-for CONFLICT in q25_jn1_ynr_iso400 q25_jn1_a15_tuning_packC q25_jn1_a15_tuning_packD; do
+for CONFLICT in q25_jn1_ynr_iso400 q25_jn1_a15_tuning_packC q25_jn1_a15_tuning_packD q25_jn1_a15_tuning_packE; do
   MDIR="/data/adb/modules/$CONFLICT"
   if [ -d "$MDIR" ] && [ ! -f "$MDIR/disable" ] && [ ! -f "$MDIR/remove" ]; then
     ui_print "! WARNING: Conflicting module '$CONFLICT' is currently enabled!"
@@ -25,9 +25,9 @@ for CONFLICT in q25_jn1_ynr_iso400 q25_jn1_a15_tuning_packC q25_jn1_a15_tuning_p
   fi
 done
 
-ui_print "- Select camera tuning profile (10s timeout -> A15 Vivid):"
-ui_print "  [Vol+] A15 Dehaze & Vivid (recommended: deeper blacks + +18% vivid color)"
-ui_print "  [Vol-] Samsung A15 Pure (neutral Samsung A15 contrast & color)"
+ui_print "- Select camera tuning profile (10s timeout -> A15 Crisp & Vivid):"
+ui_print "  [Vol+] A15 Crisp & Vivid (Pack E, recommended: deeper blacks, sharper ISO 200-400 edges, +24% color)"
+ui_print "  [Vol-] Samsung A15 Pure (Pack C: neutral Samsung A15 contrast & color)"
 
 TMP_SEL="/dev/tmp/q25_a15_sel.$$"
 mkdir -p /dev/tmp 2>/dev/null
@@ -48,7 +48,7 @@ if [ "$SEL" = "pure" ]; then
 else
   PROFILE="vivid"
   SRC="$MODPATH/profiles/a15_vivid.so"
-  ui_print "- Selected: A15 Dehaze & Vivid (Pack D)"
+  ui_print "- Selected: A15 Crisp & Vivid (Pack E)"
 fi
 
 mkdir -p "$MODPATH/system/vendor/lib64"
