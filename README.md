@@ -26,24 +26,24 @@ Inspection of `s5kjn1_mipi_raw_tuning.so` and `s5kjn1_mipi_raw_IdxMgr.so` from b
    - Smooth anti-veil black-toe + contrast S-curve on all `GMA` / `GMA_R3` 10-bit LUTs (`t = u^1.20`, `y = t / (t + 0.82*(1-t))`) to counteract optical haze and lack of OneUI post-processing.
    - White-preserving `+18%` Rec.709 saturation boost on all `CCM` / `CCM_R3` 3×3 matrices (row sums preserved at exact `512`).
 
-## Visual & Quantitative A/B Comparison
+## Visual & Quantitative A/B Comparison (Clean Outdoor, No Window Glass)
 
-Full tables: [docs/ab_tables.md](docs/ab_tables.md) | Full slot mapping log: [docs/mapping_report.txt](docs/mapping_report.txt)
+Full tables (`ab3` window-free + `ab2`): [docs/ab_tables.md](docs/ab_tables.md) | Full slot mapping log: [docs/mapping_report.txt](docs/mapping_report.txt)
 
-| Variant | Auto ISO / Exp | `p1 / p5 / p50 / p95 / p99` | Saturation Mean | Notes |
-|---|---|---|---|---|
-| **Stock Q25** | ISO 119, 10.00 ms | 16 / 33 / 107 / 251 / 255 | 0.180 | Blown sky, grey shadows, noisy ISO 100–400 grit, smeared ISO 800 |
-| **Pack C (A15 Pure)** | ISO 138, 10.00 ms | 14 / 20 / 100 / 234 / 252 | 0.192 | Clean grain-free texture, recovered clouds, deep neutral blacks |
-| **Pack D (A15 + Dehaze/Vivid)** | ISO 141, 10.00 ms | **11 / 16 / 95 / 235 / 252** | **0.228** | Deeper blacks without shadow crush, crispest micro-contrast, richer colors |
+| Variant | Auto ISO / Exp | `p1 / p5 / p50 / p95 / p99` | ISO 100 `HF_S / HF_N` | ISO 800 `HF_S / HF_N` | Sat. Mean (Auto) | Notes |
+|---|---|---|---|---|---|---|
+| **Stock Q25** | ISO 175, 30.00 ms | 12 / 29 / 105 / 235 / 253 | 45.9 / 65.28 | 11.9 / 8.09 | 0.250 | Heavy low-ISO noise grit (`HF_N=97.88` at ISO 400), grey blacks (`p5=29`), smeared ISO 800+ |
+| **Pack C (A15 Pure)** | ISO 192, 30.00 ms | 11 / 19 / 112 / 233 / 245 | 39.5 / 8.23 | 13.6 / 4.68 | 0.223 | Clean texture & recovered highlights, deeper shadows (`p5=17–19`), softer edges at ISO 200–400 |
+| **Pack D (A15 + Dehaze/Vivid)** | ISO 206, 30.00 ms | **9 / 15 / 108 / 234 / 245** | **58.9 / 9.58** | **21.2 / 6.69** | **0.269** | Deepest shadows (`p5=13–15`), **~1.8×–2.5×** real detail at ISO 800–1600 vs stock, vivid neutral colors |
 
-### Full Frame (`auto`)
-![Full Frame Comparison](comparisons/ab2_full_auto.jpg)
+### Full Frame (`auto`, no window glass)
+![Full Frame Comparison](comparisons/ab3_full_auto.jpg)
 
-### 100% Detail Crops — ISO 100
-![ISO 100 100% Crops](comparisons/ab2_crops_iso100.jpg)
+### 100% Detail Crops — ISO 100 (no window glass)
+![ISO 100 100% Crops](comparisons/ab3_crops_iso100.jpg)
 
-### 100% Detail Crops — ISO 800
-![ISO 800 100% Crops](comparisons/ab2_crops_iso800.jpg)
+### 100% Detail Crops — ISO 800 (no window glass)
+![ISO 800 100% Crops](comparisons/ab3_crops_iso800.jpg)
 
 ## Repository Contents
 
